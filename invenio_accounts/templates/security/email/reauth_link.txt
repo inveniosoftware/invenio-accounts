@@ -1,0 +1,11 @@
+{#-
+  SPDX-FileCopyrightText: 2026 CERN.
+  SPDX-License-Identifier: MIT
+#}
+{{ _("Someone, hopefully you, wants to %(action)s on your %(sitename)s account. Open the link below to confirm it's you:", action=action_text, sitename=config.ACCOUNTS_SITENAME) }}
+
+{{ link }}
+
+{{ _("The link works once and expires in %(minutes)s minutes.", minutes=ttl_minutes) }}
+
+{{ _("If you didn't ask for this, you can ignore this email.") }}

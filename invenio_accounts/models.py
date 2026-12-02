@@ -24,12 +24,7 @@ from sqlalchemy_utils.types import ChoiceType, JSONType
 
 from .errors import AlreadyLinkedError
 from .profiles import UserPreferenceDict, UserProfileDict
-from .utils import (
-    DomainStatus,
-    sanitize_full_name,
-    split_emailaddr,
-    validate_username,
-)
+from .utils import DomainStatus, sanitize_full_name, split_emailaddr, validate_username
 
 json_field = (
     db.JSON()

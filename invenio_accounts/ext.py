@@ -39,6 +39,7 @@ from .datastore import SessionAwareSQLAlchemyUserDatastore
 from .domains import on_user_confirmed
 from .hash import InvenioAesEncryptedEmail
 from .models import Role, User
+from .reauth import clear_reauth, get_reauth_box, is_reauth_locked, reauth_required
 from .sessions import csrf_token_reset, login_listener, logout_listener
 from .utils import obj_or_import_string, set_session_info
 
@@ -109,6 +110,29 @@ class InvenioAccounts(object):
             )
             warn(warning_message, Warning, stacklevel=2)
 
+    def lock_change_password_view(self, app):
+        """Ask for a recent confirmation by email before changing the password.
+
+        The change password page is Flask-Security's own view, so it's wrapped
+        here instead of decorated.
+        """
+        endpoint = f"{app.config['SECURITY_BLUEPRINT_NAME']}.change_password"
+        if endpoint not in app.view_functions:
+            # The Flask-Security blueprint is not registered in this app
+            return
+
+        change_password_view = app.view_functions[endpoint]
+        locked_view = reauth_required(methods=["POST"])(change_password_view)
+        app.view_functions[endpoint] = locked_view
+
+    def register_reauth_template_helpers(self, app):
+        """Let templates show the unlock box and disable locked forms.
+
+        See ``invenio_accounts/settings/reauth_box.html``.
+        """
+        app.add_template_global(is_reauth_locked)
+        app.add_template_global(get_reauth_box)
+
     def init_app(self, app, sessionstore=None, register_blueprint=True):
         """Flask application initialization.
 
@@ -165,6 +189,9 @@ class InvenioAccounts(object):
         if new_login_view is not None:
             app.view_functions["security.login"] = new_login_view
 
+        self.lock_change_password_view(app)
+        self.register_reauth_template_helpers(app)
+
         self.register_anonymous_identity_loader(state)
 
         warn_recaptcha_deprecated(app)
@@ -219,6 +246,11 @@ class InvenioAccounts(object):
             request_finished.connect(set_session_info, app)
 
         user_confirmed.connect(on_user_confirmed, app)
+
+        # Logging in never counts as confirming it's you, and logging out
+        # forgets the confirmation
+        user_logged_in.connect(clear_reauth, app)
+        user_logged_out.connect(clear_reauth, app)
 
         # Set Session KV store
         session_kvstore_factory = obj_or_import_string(

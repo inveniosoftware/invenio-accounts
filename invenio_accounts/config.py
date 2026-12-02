@@ -126,6 +126,52 @@ ACCOUNTS_SEND_CONFIRMATION_RATELIMIT_MSG = _(
 )
 """Message shown when send-confirmation per-account rate limit is exceeded."""
 
+ACCOUNTS_REAUTH_ENABLED = True
+"""Ask users to confirm it's them by email before sensitive account changes.
+
+Pages such as Email, Change password, Linked accounts and Applications stay
+locked until the user opens a link we email them. Set it to ``False`` to turn
+this off: the pages then always behave as unlocked.
+"""
+
+ACCOUNTS_REAUTH_WINDOW = timedelta(minutes=10)
+"""How long the pages stay unlocked after the user opens the link."""
+
+ACCOUNTS_REAUTH_LINK_TTL = timedelta(minutes=15)
+"""How long the emailed link works."""
+
+ACCOUNTS_REAUTH_EMAIL_SUBJECT = _("Confirm it's you")
+"""Subject of the email with the link."""
+
+ACCOUNTS_REAUTH_ACTIONS = {
+    "email": _("change your email address"),
+    "password": _("change your password"),
+    "linked_accounts": _("manage your linked accounts"),
+    "applications": _("manage your applications and tokens"),
+    "authorize_application": _("give an application access to your account"),
+    "vcs": _("manage your connected repositories"),
+}
+"""What the user is doing on each locked page, as shown in the email.
+
+The email says "Someone, hopefully you, wants to <text>". The keys are the
+names that pages pass to the ``reauth_box`` macro. A page with a key that is
+not here gets a general text.
+"""
+
+ACCOUNTS_REAUTH_SEND_RATELIMIT = "3 per 10 minutes; 10 per day"
+"""Flask-Limiter rate limit string for sending confirmation links per account.
+
+Applied when Invenio-App's rate limiter is available. Disabled when ``None``.
+"""
+
+ACCOUNTS_REAUTH_SEND_RATELIMIT_KEY_PREFIX = "accounts.reauth"
+"""Prefix used to namespace confirmation-link per-account limiter keys."""
+
+ACCOUNTS_REAUTH_SEND_RATELIMIT_MSG = _(
+    "Too many confirmation links requested for this account. Please try again later."
+)
+"""Message shown when the confirmation-link per-account rate limit is exceeded."""
+
 ACCOUNTS_REST_AUTH_VIEWS = {
     "login": "invenio_accounts.views.rest:LoginView",
     "logout": "invenio_accounts.views.rest:LogoutView",

@@ -9,7 +9,7 @@ from flask_security.views import anonymous_user_required
 from flask_security.views import login as base_login
 
 from ..captcha import challenge_view, is_altcha_enabled
-from .security import revoke_session, security
+from .security import reauth_confirm, reauth_send, revoke_session, security
 
 
 @anonymous_user_required
@@ -50,6 +50,12 @@ def create_settings_blueprint(app):
             endpoint="altcha_challenge",
             view_func=challenge_view,
             methods=["GET"],
+        )
+
+    if app.config.get("ACCOUNTS_REAUTH_ENABLED"):
+        blueprint.add_url_rule("/reauth/send", view_func=reauth_send, methods=["POST"])
+        blueprint.add_url_rule(
+            "/reauth/confirm", view_func=reauth_confirm, methods=["GET"]
         )
 
     return blueprint

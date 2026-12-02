@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2015-2018 CERN.
+# SPDX-FileCopyrightText: 2015-2026 CERN.
 # SPDX-FileCopyrightText: 2024-2025 Graz University of Technology.
 # SPDX-FileCopyrightText: 2026 CESNET z.s.p.o.
 # SPDX-License-Identifier: MIT
@@ -11,9 +11,10 @@ import shutil
 import tempfile
 
 import pytest
-from flask import Flask
+from flask import Flask, render_template_string
 from flask_admin import Admin
 from flask_celeryext import FlaskCeleryExt
+from flask_login import login_required
 from flask_mail import Mail
 from flask_webpackext.manifest import (
     JinjaManifest,
@@ -32,6 +33,7 @@ from werkzeug.exceptions import NotFound
 
 from invenio_accounts import InvenioAccounts, InvenioAccountsREST, InvenioAccountsUI
 from invenio_accounts.admin import role_adminview, session_adminview, user_adminview
+from invenio_accounts.reauth import reauth_required, reauth_required_api
 from invenio_accounts.testutils import create_test_user
 from invenio_accounts.views.rest import RegisterView, create_rest_blueprint, use_kwargs
 from invenio_accounts.views.settings import create_settings_blueprint
@@ -342,3 +344,63 @@ def users(app):
             "obj": user2,
         },
     ]
+
+
+def _protected():
+    return "protected"
+
+
+def _locked_page():
+    """A page with the unlock box, like the Email or Applications pages."""
+    return render_template_string(
+        '{% from "invenio_accounts/settings/reauth_box.html" import reauth_box %}'
+        '{{ reauth_box("email", "Change e-mail") }}'
+        "{% if is_reauth_locked() %}form is locked{% else %}form is unlocked{% endif %}"
+    )
+
+
+def _make_reauth_app(request, config):
+    """Return an application with views locked until the user confirms it's them."""
+    app_config = {
+        "APP_ENABLE_SECURE_HEADERS": False,
+        "RATELIMIT_STORAGE_URI": "memory://",
+    }
+    app_config.update(config)
+    app = _app_factory(app_config)
+    InvenioAccounts(app)
+    app.register_blueprint(create_settings_blueprint(app))
+
+    app.add_url_rule(
+        "/protected",
+        "protected",
+        login_required(reauth_required()(_protected)),
+        methods=["GET", "POST"],
+    )
+    app.add_url_rule(
+        "/protected-post",
+        "protected_post",
+        login_required(reauth_required(methods=["POST"])(_protected)),
+        methods=["GET", "POST"],
+    )
+    app.add_url_rule(
+        "/protected-api",
+        "protected_api",
+        login_required(reauth_required_api(methods=["POST"])(_protected)),
+        methods=["GET", "POST"],
+    )
+    app.add_url_rule("/locked-page", "locked_page", login_required(_locked_page))
+
+    _database_setup(app, request)
+    return app
+
+
+@pytest.fixture()
+def reauth_app(request):
+    """Application with views locked until the user confirms it's them."""
+    return _make_reauth_app(request, {})
+
+
+@pytest.fixture()
+def reauth_disabled_app(request):
+    """The same application, with the confirmation turned off."""
+    return _make_reauth_app(request, {"ACCOUNTS_REAUTH_ENABLED": False})
