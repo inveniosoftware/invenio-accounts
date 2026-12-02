@@ -1,0 +1,42 @@
+{#
+  SPDX-FileCopyrightText: 2026 CERN.
+  SPDX-License-Identifier: MIT
+#}
+
+{#-
+  Box at the top of a page that stays locked until the user confirms it's
+  them. It shows nothing once the page is unlocked.
+
+  action: key in ACCOUNTS_REAUTH_ACTIONS, for example "applications".
+  button_label: text of the button, for example _("Manage applications").
+#}
+{%- macro reauth_box(action, button_label) %}
+  {%- set box = get_reauth_box(action) %}
+
+  {%- if box.state == "locked" %}
+    <div class="alert alert-warning reauth-box">
+      <p>
+        <i class="fa fa-lock" aria-hidden="true"></i>
+        {{ _("To make changes, we need to confirm it's you. We will send a link to your email.") }}
+      </p>
+      <form method="POST" action="{{ url_for('invenio_accounts.reauth_send') }}">
+        {{ box.form.hidden_tag() }}
+        <button type="submit" class="btn btn-primary btn-sm">{{ button_label }}</button>
+      </form>
+    </div>
+
+  {%- elif box.state == "link_sent" %}
+    <div class="alert alert-info reauth-box" role="status">
+      <p>
+        <i class="fa fa-envelope" aria-hidden="true"></i>
+        <strong>{{ _("Check your email.") }}</strong>
+        {{ _("To %(action)s, confirm it's you. We sent a link to %(email)s. It opens this page again and expires in %(minutes)s minutes.",
+             action=box.action_text, email=box.email, minutes=box.ttl_minutes) }}
+      </p>
+      <form method="POST" action="{{ url_for('invenio_accounts.reauth_send') }}">
+        {{ box.form.hidden_tag() }}
+        <button type="submit" class="btn btn-default btn-sm">{{ _("Resend link") }}</button>
+      </form>
+    </div>
+  {%- endif %}
+{%- endmacro %}

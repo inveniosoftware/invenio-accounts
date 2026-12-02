@@ -13,7 +13,7 @@ from flask_security import current_user
 from invenio_db import db
 
 from invenio_accounts.models import Domain, DomainStatus
-from invenio_accounts.testutils import create_test_user
+from invenio_accounts.testutils import create_test_user, reauth_user_via_session
 
 
 def get_json(response):
@@ -359,6 +359,15 @@ def test_change_password_view(api):
             # Logged in user
             _login_user(client, normal_user)
 
+            # Not confirmed by email yet
+            res = client.post(
+                url, data=dict(password="123456", new_password="new-password")
+            )
+            assert res.status_code == 403
+            assert "confirm it's you" in get_json(res)["message"]
+
+            reauth_user_via_session(client)
+
             # Same password
             res = client.post(url, data=dict(password="123456", new_password="123456"))
             assert_error_resp(res, (("password", "new password must be different"),))
@@ -383,6 +392,7 @@ def test_disabled_change_password_view(api):
         db.session.commit()
         with app.test_client() as client:
             _login_user(client, user)
+            reauth_user_via_session(client)
             url = url_for("invenio_accounts_rest_auth.change_password")
             data = {
                 "password": user.password_plaintext,

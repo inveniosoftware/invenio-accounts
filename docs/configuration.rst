@@ -1,5 +1,5 @@
 ..
-    SPDX-FileCopyrightText: 2015-2018 CERN.
+    SPDX-FileCopyrightText: 2015-2026 CERN.
     SPDX-License-Identifier: MIT
 
 Configuration
@@ -79,6 +79,43 @@ future release:
 .. autodata:: invenio_accounts.config.RECAPTCHA_PUBLIC_KEY
 
 .. autodata:: invenio_accounts.config.RECAPTCHA_PRIVATE_KEY
+
+Confirm it's you
+----------------
+Pages with sensitive settings, such as changing the email address or the
+password, or creating API tokens, are locked until the user confirms it's
+them. A box at the top of the page has a button that emails the user a
+one-time link. The link brings them back to the same page, now unlocked.
+Modules lock their views with :func:`invenio_accounts.reauth.reauth_required`
+and show the box with the ``reauth_box`` macro (see
+:mod:`invenio_accounts.reauth`).
+
+It is on by default:
+
+.. autodata:: invenio_accounts.config.ACCOUNTS_REAUTH_ENABLED
+
+How long the link works, and how long the pages stay unlocked afterwards:
+
+.. autodata:: invenio_accounts.config.ACCOUNTS_REAUTH_LINK_TTL
+
+.. autodata:: invenio_accounts.config.ACCOUNTS_REAUTH_WINDOW
+
+Sending links is rate limited per account, so nobody can flood a user's
+mailbox. This needs Invenio-App's rate limiter:
+
+.. autodata:: invenio_accounts.config.ACCOUNTS_REAUTH_SEND_RATELIMIT
+
+.. autodata:: invenio_accounts.config.ACCOUNTS_REAUTH_SEND_RATELIMIT_MSG
+
+The email:
+
+.. autodata:: invenio_accounts.config.ACCOUNTS_REAUTH_EMAIL_SUBJECT
+
+.. autodata:: invenio_accounts.config.ACCOUNTS_REAUTH_ACTIONS
+
+The email body comes from ``security/email/reauth_link.txt`` and
+``security/email/reauth_link.html``. You can override them like any other
+template.
 
 User tracking
 -------------

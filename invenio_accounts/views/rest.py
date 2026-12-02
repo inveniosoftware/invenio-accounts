@@ -38,6 +38,7 @@ from invenio_accounts.sessions import delete_session
 
 from ..limiter import enforce_login_limit, enforce_send_confirmation_limit
 from ..proxies import current_datastore, current_security
+from ..reauth import reauth_required_api
 from ..utils import (
     change_user_password,
     default_confirmation_link_func,
@@ -491,6 +492,7 @@ class ChangePasswordView(MethodView):
         """Return a successful change password response."""
         return jsonify({"message": get_message("PASSWORD_CHANGE")[0]})
 
+    @reauth_required_api()
     @use_kwargs(post_args)
     def post(self, **kwargs):
         """Change user password."""

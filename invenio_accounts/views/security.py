@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2017-2025 CERN.
+# SPDX-FileCopyrightText: 2017-2026 CERN.
 # SPDX-FileCopyrightText: 2024 KTH Royal Institute of Technology.
 # SPDX-FileCopyrightText: 2024 Graz University of Technology.
 # SPDX-License-Identifier: MIT
@@ -11,8 +11,16 @@ from flask_security import current_user
 from invenio_db import db
 from invenio_i18n import gettext as _
 
-from ..forms import RevokeForm
+from ..forms import ReauthSendForm, RevokeForm
 from ..models import SessionActivity
+from ..reauth import (
+    ReauthError,
+    confirm_reauth_link,
+    get_reauth_action_text,
+    get_reauth_link_next_url,
+    is_safe_next_url,
+    send_reauth_link,
+)
 from ..sessions import delete_session
 
 
@@ -63,3 +71,58 @@ def revoke_session():
     else:
         flash(_("Unable to remove the session %(sid_s)s.") % {"sid_s": sid_s}, "error")
     return redirect(url_for("invenio_accounts.security"))
+
+
+@login_required
+def reauth_send():
+    """Email a link that unlocks the page the button was on.
+
+    The page shows "Check your email" afterwards, so there is no flash
+    message when it works.
+    """
+    form = ReauthSendForm(prefix="reauth")
+    if not form.validate_on_submit():
+        abort(400)
+
+    next_url = form.next.data
+    if not is_safe_next_url(next_url):
+        next_url = "/"
+
+    try:
+        send_reauth_link(next_url, form.action.data)
+    except ReauthError as error:
+        flash(str(error), category="error")
+
+    return redirect(next_url)
+
+
+@login_required
+def reauth_confirm():
+    """Unlock the pages with the link from the email, then go back to the page."""
+    token = request.args.get("token", "")
+    link = confirm_reauth_link(token)
+
+    if link is None:
+        flash(
+            _(
+                "This link doesn't work. It may have expired or been used "
+                "already, or it was opened in another browser. Send a new link "
+                "from the page you want to change."
+            ),
+            category="error",
+        )
+        next_url = get_reauth_link_next_url()
+        if not is_safe_next_url(next_url):
+            next_url = "/"
+        return redirect(next_url)
+
+    action_text = get_reauth_action_text(link["action"])
+    flash(
+        _("Thanks, it's you. You can now %(action)s.", action=action_text),
+        category="success",
+    )
+
+    next_url = link["next"]
+    if not is_safe_next_url(next_url):
+        next_url = "/"
+    return redirect(next_url)

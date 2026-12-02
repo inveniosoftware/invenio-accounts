@@ -45,6 +45,13 @@ class RevokeForm(FlaskForm):
     sid_s = HiddenField()
 
 
+class ReauthSendForm(FlaskForm):
+    """Form behind the button that emails a link to confirm it's the user."""
+
+    next = HiddenField()
+    action = HiddenField()
+
+
 def confirm_register_form_factory(Form, app):
     """Return confirmation for extended registration form."""
 

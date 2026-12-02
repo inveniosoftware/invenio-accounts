@@ -1,5 +1,5 @@
 ..
-    SPDX-FileCopyrightText: 2015-2018 CERN.
+    SPDX-FileCopyrightText: 2015-2026 CERN.
     SPDX-License-Identifier: MIT
 
 API Docs
@@ -22,6 +22,16 @@ Datastore
 
 .. automodule:: invenio_accounts.datastore
    :members:
+
+Confirm it's you
+----------------
+
+.. automodule:: invenio_accounts.reauth
+   :members: reauth_required, reauth_required_api, is_reauth_fresh,
+      is_reauth_locked, is_reauth_enabled, reauth_redirect,
+      reauth_locked_response, send_reauth_link, confirm_reauth_link,
+      get_reauth_box, get_reauth_action_text, clear_reauth, is_safe_next_url,
+      ReauthError
 
 Errors
 ------

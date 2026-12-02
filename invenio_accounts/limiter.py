@@ -52,6 +52,21 @@ def enforce_login_limit(user):
     )
 
 
+def enforce_reauth_send_limit(user):
+    """Return result for the confirmation-link per-account rate limit.
+
+    The limit is set by default, so it is skipped without Invenio-App's limiter.
+    """
+    if "invenio-app" not in current_app.extensions:
+        return True, None
+    return _enforce_user_limit(
+        user=user,
+        limit_key="ACCOUNTS_REAUTH_SEND_RATELIMIT",
+        key_prefix_key="ACCOUNTS_REAUTH_SEND_RATELIMIT_KEY_PREFIX",
+        message_key="ACCOUNTS_REAUTH_SEND_RATELIMIT_MSG",
+    )
+
+
 def enforce_send_confirmation_limit(user):
     """Return result for send-confirmation per-account rate limit."""
     return _enforce_user_limit(
