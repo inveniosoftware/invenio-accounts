@@ -5,6 +5,8 @@
 
 """Module tests."""
 
+import os
+
 import pytest
 from flask import Flask
 from flask_mail import Mail
@@ -16,6 +18,7 @@ from invenio_i18n import Babel
 from invenio_accounts import InvenioAccounts, InvenioAccountsREST, testutils
 from invenio_accounts.models import Role, User
 from invenio_accounts.views.settings import create_settings_blueprint
+from invenio_accounts.webpack import accounts
 
 
 def test_version():
@@ -293,3 +296,13 @@ def test_headers_info(app, users):
         cookie = client.get_cookie("session", domain="example.com")
         assert response.headers["X-Session-ID"] == cookie.value.split(".")[0]
         assert int(response.headers["X-User-ID"]) == u["id"]
+
+
+@pytest.mark.parametrize("theme", ["bootstrap3", "semantic-ui"])
+def test_webpack_bundle(theme):
+    """Test that the webpack bundle resolves for every theme."""
+    app = Flask("testapp")
+    app.config["APP_THEME"] = [theme]
+    with app.app_context():
+        entry = accounts.entry["invenio-accounts-altcha"]
+        assert os.path.isfile(os.path.join(accounts.path, entry))
