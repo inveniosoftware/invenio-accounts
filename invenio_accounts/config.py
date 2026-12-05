@@ -28,8 +28,8 @@ ACCOUNTS_SESSION_STORE_FACTORY = (
 """Import path or function of factory used to generate the session store
 object.
 
-When  ``ACCOUNTS_SESSION_REDIS_URL`` will use redis as cache system otherwise
-otherwise it will use the in-memory backend :class:`simplekv.memory.DictStore`.
+When  `ACCOUNTS_SESSION_REDIS_URL` will use redis as cache system otherwise
+otherwise it will use the in-memory backend `simplekv.memory.DictStore`.
 """
 
 ACCOUNTS_SESSION_REDIS_URL = None
@@ -38,9 +38,11 @@ ACCOUNTS_SESSION_REDIS_URL = None
 ACCOUNTS_REGISTER_BLUEPRINT = None
 """Register the Security blueprint or not.
 
-It can be used to override the ``register_blueprint`` option.
+It can be used to override the `register_blueprint` option.
 
-.. note:: If the value is ``None``, then the blueprint is not registered.
+!!! note
+
+    If the value is `None`, then the blueprint is not registered.
 """
 
 ACCOUNTS_USE_CELERY = None
@@ -87,7 +89,7 @@ included, the one from the current request's context will be used.
 ACCOUNTS_FORGOT_PASSWORD_EMAIL_RATELIMIT = None
 """Flask-Limiter rate limit string for forgot-password requests per account.
 
-Example: ``"3 per hour"``. Disabled when ``None``.
+Example: `"3 per hour"`. Disabled when `None`.
 """
 
 ACCOUNTS_FORGOT_PASSWORD_EMAIL_RATELIMIT_KEY_PREFIX = "accounts.fp_email"
@@ -101,7 +103,7 @@ ACCOUNTS_FORGOT_PASSWORD_EMAIL_RATELIMIT_MSG = _(
 ACCOUNTS_LOGIN_RATELIMIT = None
 """Flask-Limiter rate limit string for login requests per account.
 
-Example: ``"5 per 15 minutes"``. Disabled when ``None``.
+Example: `"5 per 15 minutes"`. Disabled when `None`.
 """
 
 ACCOUNTS_LOGIN_RATELIMIT_KEY_PREFIX = "accounts.login"
@@ -115,7 +117,7 @@ ACCOUNTS_LOGIN_RATELIMIT_MSG = _(
 ACCOUNTS_SEND_CONFIRMATION_RATELIMIT = None
 """Flask-Limiter rate limit string for send-confirmation requests per account.
 
-Example: ``"3 per hour"``. Disabled when ``None``.
+Example: `"3 per hour"`. Disabled when `None`.
 """
 
 ACCOUNTS_SEND_CONFIRMATION_RATELIMIT_KEY_PREFIX = "accounts.cf_email"
@@ -265,41 +267,41 @@ REMEMBER_COOKIE_DURATION = timedelta(days=90)
 ACCOUNTS_JWT_ENABLE = True
 """Enable JWT support.
 
-.. note::
+!!! note
 
-    More details about `JWT <https://jwt.io>`_
+    More details about [JWT](https://jwt.io)
 """
 
 ACCOUNTS_JWT_DOM_TOKEN = True
 """Register JWT context processor.
 
-.. code-block:: html
+```html
+{% if current_user.is_authenticated %}
+    {{ jwt() }}
+{% endif %}
+```
 
-    {% if current_user.is_authenticated %}
-        {{ jwt() }}
-    {% endif %}
+This will generate a `hidden` field as follows:
 
-This will generate a ``hidden`` field as follows:
-
-.. code-block:: html
-
-    <input type="hidden" name="authorized_token" value="xxx">
+```html
+<input type="hidden" name="authorized_token" value="xxx">
+```
 
 On your API call you can use it with simple javascript, an example using
-``jQuery`` is the following:
+`jQuery` is the following:
 
-.. code-block:: javascript
-
-    $.ajax({
-        url: '/example',
-        method: 'POST',
-        beforeSend: function(request) {
-            request.setRequestHeader(
-                'Authorization',
-                'Bearer ' + $('[name=authorized_token]').val()
-            );
-        },
-    });
+```javascript
+$.ajax({
+    url: '/example',
+    method: 'POST',
+    beforeSend: function(request) {
+        request.setRequestHeader(
+            'Authorization',
+            'Bearer ' + $('[name=authorized_token]').val()
+        );
+    },
+});
+```
 """
 
 ACCOUNTS_JWT_DOM_TOKEN_TEMPLATE = "invenio_accounts/jwt.html"
@@ -308,9 +310,9 @@ ACCOUNTS_JWT_DOM_TOKEN_TEMPLATE = "invenio_accounts/jwt.html"
 ACCOUNTS_JWT_SECRET_KEY = None
 """Secret key for JWT.
 
-.. note::
+!!! note
 
-    If is set to ``None`` it will use the ``SECRET_KEY``.
+    If is set to `None` it will use the `SECRET_KEY`.
 """
 
 ACCOUNTS_JWT_EXPIRATION_DELTA = timedelta(days=1)
@@ -319,10 +321,9 @@ ACCOUNTS_JWT_EXPIRATION_DELTA = timedelta(days=1)
 ACCOUNTS_JWT_ALOGORITHM = "HS256"
 """Set JWT encryption alogirthm.
 
-.. note::
+!!! note
 
-   `Available aglorithms
-   <https://pyjwt.readthedocs.io/en/latest/algorithms.html>`_
+    [Available aglorithms](https://pyjwt.readthedocs.io/en/latest/algorithms.html)
 """
 
 ACCOUNTS_JWT_DECODE_FACTORY = "invenio_accounts.utils:jwt_decode_token"
@@ -335,14 +336,14 @@ ACCOUNTS_ALTCHA_ENABLED = False
 """Enable the ALTCHA proof-of-work captcha."""
 
 ACCOUNTS_ALTCHA_WIDGET_ATTRS = {"display": "floating", "auto": "onsubmit"}
-"""Default HTML attributes of the ``<altcha-widget>`` element."""
+"""Default HTML attributes of the `<altcha-widget>` element."""
 
 ACCOUNTS_ALTCHA_HMAC_KEY = None
 """Secret used to sign ALTCHA challenges.
 
-.. note::
+!!! note
 
-    If set to ``None``, a key derived from ``SECRET_KEY`` is used.
+    If set to `None`, a key derived from `SECRET_KEY` is used.
 """
 
 ACCOUNTS_ALTCHA_ALGORITHM = "PBKDF2/SHA-256"
@@ -355,8 +356,8 @@ ACCOUNTS_ALTCHA_EXPIRES = timedelta(minutes=10)
 """Validity period of an ALTCHA challenge.
 
 A solved challenge can only be used once within this period. Replay protection
-relies on the rate limiter storage of Invenio-App (``RATELIMIT_STORAGE_URI``).
-With ``RATELIMIT_ENABLED = False``, there is no such storage and a solved
+relies on the rate limiter storage of Invenio-App (`RATELIMIT_STORAGE_URI`).
+With `RATELIMIT_ENABLED = False`, there is no such storage and a solved
 challenge can be reused until it expires.
 """
 
@@ -386,9 +387,11 @@ ACCOUNTS_DEFAULT_USER_VISIBILITY = "restricted"
 ACCOUNTS_USERNAME_REGEX = r"^[a-zA-Z][a-zA-Z0-9-_]{2,255}$"
 """The regular expression used for validating usernames.
 
-.. note:: When this configuration value is overridden, the value for
-          ``ACCOUNTS_USERNAME_RULES_TEXT`` should be updated as well,
-          to reflect the changes.
+!!! note
+
+    When this configuration value is overridden, the value for
+    `ACCOUNTS_USERNAME_RULES_TEXT` should be updated as well,
+    to reflect the changes.
 """
 
 ACCOUNTS_USERNAME_RULES_TEXT = _(
@@ -397,7 +400,9 @@ ACCOUNTS_USERNAME_RULES_TEXT = _(
 )
 """Description of username validation rules.
 
-.. note:: Used for both form help text and for form validation error.
+!!! note
+
+    Used for both form help text and for form validation error.
 """
 
 ACCOUNTS_DEFAULT_USERS_VERIFIED = False

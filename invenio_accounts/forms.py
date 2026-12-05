@@ -32,7 +32,7 @@ def _add_altcha(Form, app, name="register"):
         altcha = AltchaField()
 
     if name == "register" and has_legacy_recaptcha_config(app):
-        # Deprecated: templates written for reCAPTCHA render ``form.recaptcha``,
+        # Deprecated: templates written for reCAPTCHA render `form.recaptcha`,
         # make it render the ALTCHA widget instead.
         FormWithAltcha.recaptcha = property(lambda self: self.altcha)
 
@@ -105,7 +105,7 @@ def send_confirmation_form_factory(Form, app):
         """
 
         def validate(self, extra_validators=None):
-            # This method does not call ``super().validate()``, so the ALTCHA
+            # This method does not call `super().validate()`, so the ALTCHA
             # field has to be validated explicitly.
             altcha = getattr(self, "altcha", None)
             if altcha is not None and not altcha.validate(self):

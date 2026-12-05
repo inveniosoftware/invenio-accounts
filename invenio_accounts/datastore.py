@@ -52,8 +52,11 @@ class SessionAwareSQLAlchemyUserDatastore(SQLAlchemyUserDatastore):
     def deactivate_user(self, user):
         """Deactivate a  user.
 
-        :param user: A :class:`invenio_accounts.models.User` instance.
-        :returns: The datastore instance.
+        Args:
+            user: A [`User`][invenio_accounts.models.User] instance.
+
+        Returns:
+            The datastore instance.
         """
         res = super().deactivate_user(user)
         if res:

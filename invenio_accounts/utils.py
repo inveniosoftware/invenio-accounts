@@ -50,17 +50,20 @@ class DomainStatus(enum.Enum):
 def jwt_create_token(user_id=None, additional_data=None):
     """Encode the JWT token.
 
-    :param int user_id: Addition of user_id.
-    :param dict additional_data: Additional information for the token.
-    :returns: The encoded token.
-    :rtype: str
+    Args:
+        user_id (int): Addition of user_id.
+        additional_data (dict): Additional information for the token.
 
-    .. note::
+    Returns:
+        str: The encoded token.
+
+    !!! note
+
         Definition of the JWT claims:
 
-        * exp: ((Expiration Time) expiration time of the JWT.
-        * sub: (subject) the principal that is the subject of the JWT.
-        * jti: (JWT ID) UID for the JWT.
+        - exp: ((Expiration Time) expiration time of the JWT.
+        - sub: (subject) the principal that is the subject of the JWT.
+        - jti: (JWT ID) UID for the JWT.
     """
     # Create an ID
     uid = str(uuid.uuid4())
@@ -93,9 +96,11 @@ def jwt_create_token(user_id=None, additional_data=None):
 def jwt_decode_token(token):
     """Decode the JWT token.
 
-    :param str token: Additional information for the token.
-    :returns: The token data.
-    :rtype: dict
+    Args:
+        token (str): Additional information for the token.
+
+    Returns:
+        dict: The token data.
     """
     try:
         return decode(
@@ -128,9 +133,12 @@ def set_session_info(app, response, **extra):
 def obj_or_import_string(value, default=None):
     """Import string or return object.
 
-    :params value: Import path or class object to instantiate.
-    :params default: Default object to return if the import fails.
-    :returns: The imported object.
+    Args:
+        value: Import path or class object to instantiate.
+        default: Default object to return if the import fails.
+
+    Returns:
+        The imported object.
     """
     if isinstance(value, str):
         return import_string(value)
@@ -233,15 +241,18 @@ def sanitize_full_name(full_name):
     """Neutralise URL-like parts of a full name.
 
     Full names end up in emails, where clients turn anything that looks like
-    a URL or a domain into a link. This removes every ``://`` and puts a
+    a URL or a domain into a link. This removes every `://` and puts a
     zero-width space before each dot, so the dots stay visible but
-    ``evil.com`` is not detected as a link.
+    `evil.com` is not detected as a link.
 
     The function is idempotent, so a name can safely be sanitized again
     when the profile is saved.
 
-    :param full_name: The full name to sanitize.
-    :returns: The sanitized full name.
+    Args:
+        full_name: The full name to sanitize.
+
+    Returns:
+        The sanitized full name.
     """
     if not full_name:
         return full_name
@@ -254,8 +265,11 @@ def sanitize_full_name(full_name):
 def validate_username(username):
     """Validate the username.
 
-    :param username: The username to validate.
-    :raises ValueError: If validation fails.
+    Args:
+        username: The username to validate.
+
+    Raises:
+        ValueError: If validation fails.
     """
     username_regex = current_app.config["ACCOUNTS_USERNAME_REGEX"]
 

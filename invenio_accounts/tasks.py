@@ -20,7 +20,8 @@ from .sessions import delete_session
 def send_security_email(data):
     """Celery task to send security email.
 
-    :param data: Contains the email data.
+    Args:
+        data: Contains the email data.
     """
     msg = Message()
     msg.__dict__.update(data)
@@ -34,17 +35,17 @@ def clean_session_table():
     To enable a periodically clean of the session table, you should configure
     the task as a celery periodic task.
 
-    .. code-block:: python
+    ```python
+    from datetime import timedelta
+    CELERYBEAT_SCHEDULE = {
+        'session_cleaner': {
+            'task': 'invenio_accounts.tasks.clean_session_table',
+            'schedule': timedelta(days=1),
+        },
+    }
+    ```
 
-        from datetime import timedelta
-        CELERYBEAT_SCHEDULE = {
-            'session_cleaner': {
-                'task': 'invenio_accounts.tasks.clean_session_table',
-                'schedule': timedelta(days=1),
-            },
-        }
-
-    See `Invenio-Celery <https://invenio-celery.readthedocs.io/>`_
+    See [Invenio-Celery](https://invenio-celery.readthedocs.io/)
     documentation for further details.
     """
     expired_sids = [s.sid_s for s in SessionActivity.query_by_expired()]
