@@ -6,7 +6,6 @@
 """Module tests."""
 
 import pytest
-import requests
 from flask import Flask
 from flask_mail import Mail
 from flask_menu import current_menu
