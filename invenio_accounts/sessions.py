@@ -4,9 +4,9 @@
 
 """Backend session management for accounts.
 
-The actual backend sessions are provided by ``flask-kvsession``.
+The actual backend sessions are provided by `flask-kvsession`.
 This module provides management functionality and populates the
-:class:`invenio_accounts.models.SessionActivity` table as new sessions are
+[`SessionActivity`][invenio_accounts.models.SessionActivity] table as new sessions are
 created.
 """
 
@@ -42,11 +42,12 @@ def _extract_info_from_useragent(user_agent):
 
 
 def add_session(session=None):
-    r"""Add a session to the SessionActivity table.
+    """Add a session to the SessionActivity table.
 
-    :param session: Flask Session object to add. If None, ``session``
-        is used. The object is expected to have a dictionary entry named
-        ``"_user_id"`` and a field ``sid_s``
+    Args:
+        session: Flask Session object to add. If None, `session`
+            is used. The object is expected to have a dictionary entry named
+            `"_user_id"` and a field `sid_s`.
     """
     if "_user_id" not in session and "user_id" in session:
         # this is to support both flask-login 0.4.x as well as 0.5+,
@@ -68,15 +69,18 @@ def add_session(session=None):
 def login_listener(app, user):
     """Connect to the user_logged_in signal for table population.
 
-    :param app: The Flask application.
-    :param user: The :class:`invenio_accounts.models.User` instance.
+    Args:
+        app: The Flask application.
+        user: The [`User`][invenio_accounts.models.User] instance.
     """
 
     @after_this_request
     def add_user_session(response):
         """Regenerate current session and add to the SessionActivity table.
 
-        .. note:: `flask.session.regenerate()` actually calls Flask-KVSession's
+        !!! note
+
+            `flask.session.regenerate()` actually calls Flask-KVSession's
             `flask_kvsession.KVSession.regenerate`.
         """
         # Regenerate the session to avoid session fixation vulnerabilities.
@@ -93,8 +97,9 @@ def login_listener(app, user):
 def logout_listener(app, user):
     """Connect to the user_logged_out signal.
 
-    :param app: The Flask application.
-    :param user: The :class:`invenio_accounts.models.User` instance.
+    Args:
+        app: The Flask application.
+        user: The [`User`][invenio_accounts.models.User] instance.
     """
 
     @after_this_request
@@ -110,8 +115,9 @@ def logout_listener(app, user):
 def csrf_token_reset(app, user):
     """Connect to the user_logged_in signal to reset the csrf token.
 
-    :param app: The Flask application.
-    :param user: The :class:`invenio_accounts.models.User` instance.
+    Args:
+        app: The Flask application.
+        user: The [`User`][invenio_accounts.models.User] instance.
     """
     reset_token()
 
@@ -122,8 +128,11 @@ def delete_session(sid_s):
     On a successful deletion, the flask-kvsession store returns 1 while the
     sqlalchemy datastore returns None.
 
-    :param sid_s: The session ID.
-    :returns: ``1`` if deletion was successful.
+    Args:
+        sid_s: The session ID.
+
+    Returns:
+        `1` if deletion was successful.
     """
     # Remove entries from sessionstore
     _sessionstore.delete(sid_s)
@@ -138,8 +147,11 @@ def delete_session(sid_s):
 def delete_user_sessions(user):
     """Delete all active user sessions.
 
-    :param user: User instance.
-    :returns: If ``True`` then the session is successfully deleted.
+    Args:
+        user: User instance.
+
+    Returns:
+        If `True` then the session is successfully deleted.
     """
     with db.session.begin_nested():
         for s in user.active_sessions:
@@ -153,9 +165,9 @@ def delete_user_sessions(user):
 def default_session_store_factory(app):
     """Session store factory.
 
-    If ``ACCOUNTS_SESSION_REDIS_URL`` is set, it returns a
-    :class:`simplekv.memory.redisstore.RedisStore` otherwise
-    a :class:`simplekv.memory.DictStore`.
+    If `ACCOUNTS_SESSION_REDIS_URL` is set, it returns a
+    `simplekv.memory.redisstore.RedisStore` otherwise
+    a `simplekv.memory.DictStore`.
     """
     accounts_session_redis_url = app.config.get("ACCOUNTS_SESSION_REDIS_URL")
     if accounts_session_redis_url:

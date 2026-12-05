@@ -78,7 +78,7 @@ class Role(db.Model, db.Timestamp, RoleMixin):
     __tablename__ = "accounts_role"
 
     _id = db.Column("id", db.String(80), primary_key=True)
-    """Always equal to name for managed roles. Prefer using ``name`` to refer to a role."""
+    """Always equal to name for managed roles. Prefer using `name` to refer to a role."""
 
     _name = db.Column("name", db.String(80), unique=True)
     """Role name."""
@@ -246,8 +246,10 @@ class User(db.Model, db.Timestamp, UserMixin):
     def username(self, username):
         """Set username.
 
-        .. note:: The username will be converted to lowercase.
-                  The display name will contain the original version.
+        !!! note
+
+            The username will be converted to lowercase.
+            The display name will contain the original version.
         """
         if username is None:
             # if the username can't be validated, a ValueError will be raised
@@ -512,10 +514,13 @@ class UserIdentity(db.Model, db.Timestamp):
     def create(cls, user, method, external_id):
         """Link a user to an external id.
 
-        :param user: A :class:`invenio_accounts.models.User` instance.
-        :param method: The identity source (e.g. orcid, github)
-        :param method: The external identifier.
-        :raises AlreadyLinkedError: Raised if already exists a link.
+        Args:
+            user: A [`User`][invenio_accounts.models.User] instance.
+            method: The identity source (e.g. orcid, github).
+            external_id: The external identifier.
+
+        Raises:
+            AlreadyLinkedError: Raised if already exists a link.
         """
         try:
             with db.session.begin_nested():

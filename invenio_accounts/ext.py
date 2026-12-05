@@ -49,9 +49,10 @@ class InvenioAccounts(object):
     def __init__(self, app=None, sessionstore=None):
         """Extension initialization.
 
-        :param app: The Flask application.
-        :param sessionstore: store for sessions. Passed to
-            ``flask-kvsession``. Defaults to redis.
+        Args:
+            app: The Flask application.
+            sessionstore: store for sessions. Passed to
+                `flask-kvsession`. Defaults to redis.
         """
         self.security = Security()
         self.datastore = None
@@ -123,19 +124,20 @@ class InvenioAccounts(object):
         #. Create the sessionstore.
 
         #. Initialize the extension, the forms to register users and
-           confirms their emails, the CLI and, if ``ACCOUNTS_USE_CELERY`` is
-           ``True``, register a celery task to send emails.
+           confirms their emails, the CLI and, if `ACCOUNTS_USE_CELERY` is
+           `True`, register a celery task to send emails.
 
         #. Override Flask-Security's default login view function.
 
         #. Warn if inconsistent configuration is detected
 
-        :param app: The Flask application.
-        :param sessionstore: store for sessions. Passed to
-            ``flask-kvsession``. If ``None`` then Redis is configured.
-            (Default: ``None``)
-        :param register_blueprint: If ``True``, the application registers the
-            blueprints. (Default: ``True``)
+        Args:
+            app: The Flask application.
+            sessionstore: store for sessions. Passed to
+                `flask-kvsession`. If `None` then Redis is configured.
+                (Default: `None`)
+            register_blueprint: If `True`, the application registers the
+                blueprints. (Default: `True`)
         """
         self.init_config(app)
 
@@ -235,7 +237,8 @@ class InvenioAccounts(object):
     def init_config(self, app):
         """Initialize configuration.
 
-        :param app: The Flask application.
+        Args:
+            app: The Flask application.
         """
         app.config.setdefault("ACCOUNTS_USE_CELERY", False)
 
@@ -279,12 +282,13 @@ class InvenioAccountsREST(InvenioAccounts):
     def init_app(self, app, sessionstore=None, register_blueprint=False):
         """Flask application initialization.
 
-        :param app: The Flask application.
-        :param sessionstore: store for sessions. Passed to
-            ``flask-kvsession``. If ``None`` then Redis is configured.
-            (Default: ``None``)
-        :param register_blueprint: If ``True``, the application registers the
-            blueprints. (Default: ``True``)
+        Args:
+            app: The Flask application.
+            sessionstore: store for sessions. Passed to
+                `flask-kvsession`. If `None` then Redis is configured.
+                (Default: `None`)
+            register_blueprint: If `True`, the application registers the
+                blueprints. (Default: `True`)
         """
         # Register the Flask-Security blueprint for the email templates
         if not register_blueprint:
@@ -328,12 +332,13 @@ class InvenioAccountsUI(InvenioAccounts):
     def init_app(self, app, sessionstore=None, register_blueprint=True):
         """Flask application initialization.
 
-        :param app: The Flask application.
-        :param sessionstore: store for sessions. Passed to
-            ``flask-kvsession``. If ``None`` then Redis is configured.
-            (Default: ``None``)
-        :param register_blueprint: If ``True``, the application registers the
-            blueprints. (Default: ``True``)
+        Args:
+            app: The Flask application.
+            sessionstore: store for sessions. Passed to
+                `flask-kvsession`. If `None` then Redis is configured.
+                (Default: `None`)
+            register_blueprint: If `True`, the application registers the
+                blueprints. (Default: `True`)
         """
         self.make_session_permanent(app)
         return super(InvenioAccountsUI, self).init_app(

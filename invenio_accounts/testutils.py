@@ -3,7 +3,9 @@
 
 """Invenio-Accounts utility functions for tests and testing purposes.
 
-.. warning:: DO NOT USE IN A PRODUCTION ENVIRONMENT.
+!!! warning
+
+    DO NOT USE IN A PRODUCTION ENVIRONMENT.
 
 Functions within accessing the datastore will throw an error if called outside
 of an application context. If pytest-flask is installed you don't have to worry
@@ -31,9 +33,12 @@ def create_test_user(email, password="123456", **kwargs):
     Returns the created user model object instance, with the plaintext password
     as `user.password_plaintext`.
 
-    :param email: The user email.
-    :param password: The user password. (Default: ``123456``)
-    :returns: A :class:`invenio_accounts.models.User` instance.
+    Args:
+        email: The user email.
+        password: The user password. (Default: `123456`)
+
+    Returns:
+        A [`User`][invenio_accounts.models.User] instance.
     """
     assert flask.current_app.testing
     hashed_password = hash_password(password) if password else None
@@ -46,10 +51,11 @@ def create_test_user(email, password="123456", **kwargs):
 def login_user_via_session(client, user=None, email=None):
     """Login a user via the session.
 
-    :param client: The CLI test client.
-    :param user: The :class:`invenio_accounts.models.User` instance. Optional.
-        (Default: ``None``)
-    :param email: Load the user by the email. Optional. (Default: ``None``)
+    Args:
+        client: The CLI test client.
+        user: The [`User`][invenio_accounts.models.User] instance. Optional.
+            (Default: `None`)
+        email: Load the user by the email. Optional. (Default: `None`)
     """
     if not user:
         user = _datastore.find_user(email=email)
@@ -61,19 +67,21 @@ def login_user_via_session(client, user=None, email=None):
 
 
 def login_user_via_view(client, email=None, password=None, user=None, login_url=None):
-    r"""Attempt to log the given user in via the 'login' view on the client.
+    """Attempt to log the given user in via the 'login' view on the client.
 
-    :param client: client to send the request from.
-    :param email: email of user account to log in with.
-    :param password: password of user account to log in with.
-    :param user: If present, ``user.email`` and ``user.password_plaintext`` \
-        take precedence over the `email` and `password` parameters.
-    :type user: :class:`invenio_accounts.models.User` (with the addition of \
-        a ``password_plaintext`` field)
-    :param login_url: URL to post login details to. Defaults to the current \
-        application's login URL.
+    Args:
+        client: client to send the request from.
+        email: email of user account to log in with.
+        password: password of user account to log in with.
+        user: A [`User`][invenio_accounts.models.User] instance (with the
+            addition of a `password_plaintext` field). If present,
+            `user.email` and `user.password_plaintext` take precedence over
+            the `email` and `password` parameters.
+        login_url: URL to post login details to. Defaults to the current
+            application's login URL.
 
-    :returns: The response object from the POST to the login form.
+    Returns:
+        The response object from the POST to the login form.
     """
     if user is not None:
         email = user.email
@@ -89,13 +97,17 @@ def login_user_via_view(client, email=None, password=None, user=None, login_url=
 
 
 def client_authenticated(client, test_url=None):
-    r"""Attempt to access the change password page with the given client.
+    """Attempt to access the change password page with the given client.
 
-    :param test_url: URL to attempt to get. Defaults to the current \
+    Args:
+        client: client to send the request from.
+        test_url: URL to attempt to get. Defaults to the current
             application's "change password" page.
-    :returns: True if the client can get the test_url without getting \
-        redirected and ``flask_login.current_user`` is not anonymous \
-        after requesting the page.
+
+    Returns:
+        True if the client can get the test_url without getting redirected
+            and `flask_login.current_user` is not anonymous after requesting
+            the page.
     """
     response = client.get(test_url or url_for_security("change_password"))
 
@@ -118,7 +130,10 @@ def webdriver_authenticated(webdriver, test_url=None):
 def unserialize_session(sid_s):
     """Return the unserialized session.
 
-    :param sid_s: The session ID.
-    :returns: The unserialized version.
+    Args:
+        sid_s: The session ID.
+
+    Returns:
+        The unserialized version.
     """
     return SessionID.unserialize(sid_s)

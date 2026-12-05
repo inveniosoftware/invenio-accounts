@@ -6,29 +6,29 @@
 
 """Invenio user management and authentication.
 
-Adminstration interface
------------------------
+## Adminstration interface
+
 You can view and manage users and roles via the administration interface. Below
 is a screenshot from the user creation:
 
-.. image:: admin.png
+![Administration interface](admin.png)
 
-Command-line interface
-----------------------
+## Command-line interface
+
 Users and roles can be created via the CLI. Below is a simple example of
 creating a user, a role and assining the user to the role:
 
-.. code-block:: console
-
-    $ flask users create --active info@inveniosoftware.org
-    $ flask roles create admins
-    $ flask roles add info@inveniosoftware.org admins
+``console
+$ flask users create --active info@inveniosoftware.org
+$ flask roles create admins
+$ flask roles add info@inveniosoftware.org admins
+``
 
 You can also e.g. deactive users:
 
-.. code-block:: console
-
-    $ flask users deactivate info@inveniosoftware.org
+``console
+$ flask users deactivate info@inveniosoftware.org
+``
 """
 
 # Monkey patch Werkzeug 2.1
