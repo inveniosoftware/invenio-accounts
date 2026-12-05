@@ -60,9 +60,12 @@ def _mysql_aes_engine(key):
 def mysql_aes_encrypt(val, key):
     """Mysql AES encrypt value with secret key.
 
-    :param val: Plain text value.
-    :param key: The AES key.
-    :returns: The encrypted AES value.
+    Args:
+        val: Plain text value.
+        key: The AES key.
+
+    Returns:
+        The encrypted AES value.
     """
     assert isinstance(val, bytes) or isinstance(val, str)
     assert isinstance(key, bytes) or isinstance(key, str)
@@ -76,9 +79,12 @@ def mysql_aes_encrypt(val, key):
 def mysql_aes_decrypt(encrypted_val, key):
     """Mysql AES decrypt value with secret key.
 
-    :param encrypted_val: Encrypted value.
-    :param key: The AES key.
-    :returns: The AES value decrypted.
+    Args:
+        encrypted_val: Encrypted value.
+        key: The AES key.
+
+    Returns:
+        The AES value decrypted.
     """
     assert isinstance(encrypted_val, bytes) or isinstance(encrypted_val, str)
     assert isinstance(key, bytes) or isinstance(key, str)
@@ -119,7 +125,10 @@ class InvenioAesEncryptedEmail(HasSalt, GenericHandler):
     def _calc_checksum(self, secret):
         """Calculate string.
 
-        :param secret: The secret key.
-        :returns: The checksum.
+        Args:
+            secret: The secret key.
+
+        Returns:
+            The checksum.
         """
         return hashlib.sha256(mysql_aes_encrypt(self.salt, secret)).hexdigest()

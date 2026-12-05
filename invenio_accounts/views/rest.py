@@ -63,9 +63,11 @@ def user_already_authenticated(f):
 def role_to_dict(role):
     """Serialize a new role to dict.
 
-    :param role: a new role to serialize into dict.
-    :return: dict from role.
-    :rtype: dict.
+    Args:
+        role: a new role to serialize into dict.
+
+    Returns:
+        dict from role.
     """
     return dict(
         id=role.id,

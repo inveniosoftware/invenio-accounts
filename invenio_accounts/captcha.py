@@ -57,7 +57,7 @@ def warn_altcha_replay_unprotected(app):
     """Warn when ALTCHA is enabled but replay protection is unavailable.
 
     Used challenges are recorded in the rate limiter storage of Invenio-App.
-    With ``RATELIMIT_ENABLED = False`` there is no such storage, so a solved
+    With `RATELIMIT_ENABLED = False` there is no such storage, so a solved
     challenge can be reused until it expires.
     """
     if not is_altcha_enabled(app) or app.config.get("RATELIMIT_ENABLED", True):
@@ -83,7 +83,7 @@ def is_altcha_enabled(app):
 def _hmac_secret():
     """Return the secret used to sign challenges.
 
-    Defaults to a key derived from ``SECRET_KEY`` so that the raw secret key is
+    Defaults to a key derived from `SECRET_KEY` so that the raw secret key is
     never used directly for a different purpose.
     """
     secret = current_app.config.get("ACCOUNTS_ALTCHA_HMAC_KEY")
@@ -115,7 +115,7 @@ def challenge_view():
 
 
 def _mark_used(signature):
-    """Record a challenge as used. Return ``False`` if it already was.
+    """Record a challenge as used. Return `False` if it already was.
 
     Uses the rate limiter storage from Invenio-App (when available) so that a
     solved challenge cannot be replayed until it expires. With a shared
@@ -145,7 +145,7 @@ def verify_altcha_payload(data):
 
 
 class AltchaWidget:
-    """Render the ``<altcha-widget>`` web component."""
+    """Render the `<altcha-widget>` web component."""
 
     def __call__(self, field, **kwargs):
         """Render the widget."""
