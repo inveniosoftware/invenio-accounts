@@ -37,10 +37,7 @@ if [[ ${keep_services} -eq 0 ]]; then
 fi
 
 pybabel extract -F pyproject.toml invenio_accounts --output-file /dev/null
-# TODO: remove the version check once Python < 3.10 is dropped from the CI matrix
-if python -c 'import sys; sys.exit(sys.version_info < (3, 10))'; then
-    zensical build --strict
-fi
+zensical build --strict
 eval "$(docker-services-cli up --db ${DB:-postgresql} --cache ${CACHE:-redis} --env)"
 # Note: expansion of pytest_args looks like below to not cause an unbound
 # variable error when 1) "nounset" and 2) the array is empty.
