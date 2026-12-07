@@ -9,6 +9,20 @@ SPDX-License-Identifier: MIT
 
 # Changes
 
+## Version v10.0.1 (released 2026-12-07)
+
+- fix(webpack): make altcha bundle theme-independent
+    * the ALTCHA bundle was only registered for the `semantic-ui` theme,
+      so the assets build failed with `APP_THEME = ["bootstrap3"]`
+    * a plain webpack bundle now serves all themes; rebuild the assets
+      (`invenio-cli assets build`) after upgrading
+    * closes #587
+- docs: switch to zensical and md format
+    * `README`, `CHANGES` and `CONTRIBUTING` converted to Markdown
+    * new `docs` extra; `sphinx` removed from the `tests` extra
+- tests: remove unused requests import
+- tests: always build the docs, Python 3.9 is no longer tested
+
 ## Version v10.0.0 (released 2026-11-24)
 
 **Breaking changes**
