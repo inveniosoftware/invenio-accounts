@@ -61,8 +61,7 @@ def ip2country(ip):
     if not ip:
         return None
 
-    path = current_app.config.get("ACCOUNTS_GEOIP_DB_PATH")
-    if path:
+    if path := current_app.config.get("ACCOUNTS_GEOIP_DB_PATH"):
         try:
             cc = _mmdb_country(path, ip)
         except Exception:
