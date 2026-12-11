@@ -116,6 +116,9 @@ class InvenioAccounts(object):
         The change password page is Flask-Security's own view, so it's wrapped
         here instead of decorated.
         """
+        if not app.config["ACCOUNTS_REAUTH_ENABLED"]:
+            return
+
         endpoint = f"{app.config['SECURITY_BLUEPRINT_NAME']}.change_password"
         if endpoint not in app.view_functions:
             # The Flask-Security blueprint is not registered in this app

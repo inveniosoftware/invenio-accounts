@@ -449,7 +449,8 @@ def confirm_reauth_link(token):
     if not secrets.compare_digest(str(data.get("nonce")), link["nonce"]):
         return None
 
-    session.pop(SESSION_REAUTH_LINK_KEY)
+    # The link may already be gone when it was opened in two tabs at once
+    session.pop(SESSION_REAUTH_LINK_KEY, None)
     session[SESSION_REAUTH_AT_KEY] = {"user_id": _user_id(), "at": _now()}
     return link
 
@@ -482,6 +483,10 @@ def get_reauth_box(action):
 
     ``state`` is ``"unlocked"`` (the box shows nothing), ``"locked"`` (the box
     shows the button) or ``"link_sent"`` (the box says "Check your email").
+
+    When the page is unlocked, the result is only ``{"state": "unlocked"}``,
+    because the box needs nothing else. The other keys are always there for
+    ``"locked"`` and ``"link_sent"``.
 
     :param action: Key in :data:`~invenio_accounts.config.ACCOUNTS_REAUTH_ACTIONS`.
     """

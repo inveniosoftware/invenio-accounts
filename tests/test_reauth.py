@@ -7,13 +7,14 @@ import re
 from urllib.parse import urlsplit
 
 import pytest
-from flask import url_for
+from flask import session, url_for
 from flask_security import url_for_security
 from flask_security.utils import verify_password
 from invenio_app.ext import InvenioApp
 from invenio_db import db
 from itsdangerous import URLSafeTimedSerializer
 
+from invenio_accounts import reauth
 from invenio_accounts.models import User
 from invenio_accounts.reauth import (
     SESSION_REAUTH_AT_KEY,
@@ -179,6 +180,24 @@ def test_link_works_once(reauth_app, client):
     assert not _is_unlocked(client)
 
 
+def test_link_opened_in_two_tabs_at_once(reauth_app, client, monkeypatch):
+    """The other tab used the link between our check and our unlock."""
+    link = _send_link(reauth_app, client)
+
+    get_unexpired_link = reauth._get_unexpired_link
+
+    def get_link_then_lose_it():
+        pending_link = get_unexpired_link()
+        session.pop(SESSION_REAUTH_LINK_KEY, None)
+        return pending_link
+
+    monkeypatch.setattr(reauth, "_get_unexpired_link", get_link_then_lose_it)
+
+    response = _open_link(client, link)
+    assert response.status_code == 302
+    assert _is_unlocked(client)
+
+
 def test_new_link_replaces_the_old_one(reauth_app, client):
     first_link = _send_link(reauth_app, client)
     second_link = _send_link(reauth_app, client)
@@ -291,12 +310,13 @@ def test_send_rate_limit(reauth_app, client):
     assert "Too many confirmation links" in _flashes(client)[-1][1]
 
 
-def test_send_without_rate_limiter(reauth_app, client):
+def test_send_without_rate_limiter(reauth_app, client, caplog):
     # The default limit is set, but Invenio-App's limiter is not available
     assert reauth_app.config["ACCOUNTS_REAUTH_SEND_RATELIMIT"]
     assert "invenio-app" not in reauth_app.extensions
     _send_link(reauth_app, client)
     _send_link(reauth_app, client)
+    assert "rate limit (ACCOUNTS_REAUTH_SEND_RATELIMIT) is not applied" in caplog.text
 
 
 #
@@ -380,3 +400,20 @@ def test_change_password_is_locked(reauth_app, client):
     client.post(path, data=data)
     user = User.query.filter_by(email="user@example.org").one()
     assert verify_password("new-password", user.password)
+
+
+def test_change_password_is_not_locked_when_turned_off(reauth_disabled_app):
+    with reauth_disabled_app.app_context():
+        user = create_test_user(email="user@example.org")
+        with reauth_disabled_app.test_client() as client:
+            login_user_via_session(client, user=user)
+
+            data = {
+                "password": "123456",
+                "new_password": "new-password",
+                "new_password_confirm": "new-password",
+            }
+            client.post(url_for_security("change_password"), data=data)
+
+            user = User.query.filter_by(email="user@example.org").one()
+            assert verify_password("new-password", user.password)

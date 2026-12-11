@@ -58,6 +58,10 @@ def enforce_reauth_send_limit(user):
     The limit is set by default, so it is skipped without Invenio-App's limiter.
     """
     if "invenio-app" not in current_app.extensions:
+        current_app.logger.warning(
+            "The confirmation-link rate limit (ACCOUNTS_REAUTH_SEND_RATELIMIT) "
+            "is not applied because Invenio-App is not installed."
+        )
         return True, None
     return _enforce_user_limit(
         user=user,
