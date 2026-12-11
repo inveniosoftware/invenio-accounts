@@ -7,6 +7,7 @@
 """Module tests."""
 
 from datetime import datetime, timedelta, timezone
+from ipaddress import ip_address
 from time import sleep
 from unittest import mock
 
@@ -111,72 +112,47 @@ def test_clean_session_table(task_app):
             assert res.status_code == 302
 
 
-def test_delete_ips(task_app):
-    """Clear expired IPs and reindex each affected user once."""
-    last_login_at1 = (
-        datetime.now(timezone.utc)
-        - task_app.config["ACCOUNTS_RETENTION_PERIOD"]
-        - timedelta(days=1)
-    )
-    last_login_at2 = datetime.now(timezone.utc)
+@pytest.mark.parametrize(
+    ("expire_last", "expire_current"),
+    [(True, True), (False, False), (True, False), (False, True)],
+)
+def test_delete_ips(task_app, expire_last, expire_current):
+    """Clear only expired IPs and schedule each affected user once."""
+    now = datetime.now(timezone.utc)
+    expired = now - task_app.config["ACCOUNTS_RETENTION_PERIOD"] - timedelta(days=1)
 
     with task_app.app_context():
-        user1 = create_test_user(
-            email="user1@invenio-software.org",
-            last_login_ip="127.0.0.1",
-            current_login_ip="127.0.0.1",
-            last_login_at=last_login_at1,
-            current_login_at=last_login_at1,
+        user = create_test_user(
+            email="user@invenio-software.org",
+            last_login_ip="198.51.100.10",
+            current_login_ip="198.51.100.11",
+            last_login_at=expired if expire_last else now,
+            current_login_at=expired if expire_current else now,
         )
-
-        user2 = create_test_user(
-            email="user2@invenio-software.org",
-            last_login_ip="127.0.0.1",
-            current_login_ip="127.0.0.1",
-            last_login_at=last_login_at2,
-            current_login_at=last_login_at2,
-        )
-
-        user3 = create_test_user(
-            email="user3@invenio-software.org",
-            last_login_ip="127.0.0.1",
-            current_login_ip="127.0.0.1",
-            last_login_at=last_login_at1,
-            current_login_at=last_login_at2,
-        )
-        user_versions = {
-            user1.id: user1.version_id,
-            user2.id: user2.version_id,
-            user3.id: user3.version_id,
-        }
-
+        user_id, version = user.id, user.version_id
         datastore = current_datastore._get_current_object()
         with mock.patch.object(
             datastore, "mark_changed", wraps=datastore.mark_changed
         ) as mark:
             delete_ips()
+            expected = [user_id] if expire_last or expire_current else []
+            assert [call.kwargs["uid"] for call in mark.call_args_list] == expected
+            mark.reset_mock()
 
-        user = db.session.query(User).filter(User.id == user1.id).one()
-        assert user.last_login_ip is None
-        assert user.current_login_ip is None
-        assert user.version_id == user_versions[user1.id] + 1
+            delete_ips()
+            mark.assert_not_called()
 
-        user = db.session.query(User).filter(User.id == user2.id).one()
-        assert user.last_login_ip is not None
-        assert user.current_login_ip is not None
-        assert user.version_id == user_versions[user2.id]
-
-        user = db.session.query(User).filter(User.id == user3.id).one()
-        assert user.last_login_ip is None
-        assert user.current_login_ip is not None
-        assert user.version_id == user_versions[user3.id] + 1
-
-        marked_user_ids = [call.kwargs["uid"] for call in mark.call_args_list]
-        assert sorted(marked_user_ids) == sorted([user1.id, user3.id])
+        assert user.last_login_ip == (
+            None if expire_last else ip_address("198.51.100.10")
+        )
+        assert user.current_login_ip == (
+            None if expire_current else ip_address("198.51.100.11")
+        )
+        assert user.version_id == version
 
 
 def test_delete_ips_preserves_newer_user_revision(task_app):
-    """A cleanup must advance the stored revision even if the ORM copy is stale."""
+    """Cleanup preserves an independent user update even if the ORM copy is stale."""
     with task_app.app_context():
         expired = (
             datetime.now(timezone.utc) - task_app.config["ACCOUNTS_RETENTION_PERIOD"]
@@ -195,7 +171,7 @@ def test_delete_ips_preserves_newer_user_revision(task_app):
         delete_ips()
 
         db.session.refresh(user)
-        assert user.version_id == revision + 2
+        assert user.version_id == revision + 1
         assert user.last_login_ip is None
 
 

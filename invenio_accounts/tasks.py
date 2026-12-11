@@ -78,20 +78,13 @@ def delete_ips():
     )
 
     try:
-        user_ids = []
         for info, clear_last, clear_current in expired_logins:
             if clear_last:
                 info.last_login_ip = None
             if clear_current:
                 info.current_login_ip = None
-            user_ids.append(info.user_id)
             current_datastore.mark_changed(id(db.session), uid=info.user_id)
 
-        # Advance the indexed revision atomically alongside concurrent user edits.
-        User.query.filter(User.id.in_(user_ids)).update(
-            {User.version_id: User.version_id + 1, User.updated: func.now()},
-            synchronize_session=False,
-        )
         current_datastore.commit()
     except Exception:
         db.session.rollback()
