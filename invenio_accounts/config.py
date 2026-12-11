@@ -63,6 +63,15 @@ ACCOUNTS_CONFIRM_EMAIL_ENDPOINT = None
 ACCOUNTS_DEFAULT_EMAIL_VISIBILITY = "restricted"
 """Default Email visibility value can be set to either 'restricted' or 'public'."""
 
+ACCOUNTS_DEFAULT_ACCEPT_OWNERSHIP_TRANSFERS = False
+"""Default value for whether users accept ownership transfers.
+
+When ``False`` (default), users opt out of receiving record or community
+ownership transfers until they explicitly enable the
+``accept_ownership_transfers`` preference in their profile settings.
+Request creation targeting users that have not opted in will be rejected.
+"""
+
 ACCOUNTS_REST_CONFIRM_EMAIL_ENDPOINT = "/confirm/{token}"
 """Value to be used for the confirmation email link in the API application.
 
