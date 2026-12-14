@@ -9,6 +9,16 @@ SPDX-License-Identifier: MIT
 
 # Changes
 
+## Version v10.1.0 (released 2026-12-14)
+
+- chore(deps): replace maxminddb-geolite2 with iptocc
+    * the country of a session's IP address is now looked up with `iptocc`
+      instead of the GeoLite2 database bundled by `maxminddb-geolite2`
+    * new `ACCOUNTS_GEOIP_DB_PATH` setting to use your own MaxMind DB file
+      (`.mmdb`) instead; a file replaced on disk is picked up without a
+      restart
+- build: bump min required Python to 3.11
+
 ## Version v10.0.1 (released 2026-12-07)
 
 - fix(webpack): make altcha bundle theme-independent
