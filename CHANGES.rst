@@ -10,6 +10,9 @@
 Changes
 =======
 
+Version v6.3.1 (released 2026-12-16)
+- fix: support passlib 1.9
+
 Version v6.3.0 (released 2026-02-19)
 
 - feat(auth): add per-account auth rate limits
