@@ -1,4 +1,4 @@
-# SPDX-FileCopyrightText: 2015-2018 CERN.
+# SPDX-FileCopyrightText: 2015-2026 CERN.
 # SPDX-FileCopyrightText: 2024-2025 Graz University of Technology.
 # SPDX-FileCopyrightText: 2026 CESNET z.s.p.o.
 # SPDX-License-Identifier: MIT
@@ -252,6 +252,15 @@ def ui_app_no_db():
     )
     InvenioAccountsUI(app)
     return app
+
+
+@pytest.fixture()
+def ui_app(request):
+    """Flask application fixture with Invenio-Accounts UI."""
+    app = _app_factory()
+    InvenioAccountsUI(app)
+    _database_setup(app, request)
+    yield app
 
 
 @pytest.fixture()

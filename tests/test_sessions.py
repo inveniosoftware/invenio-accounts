@@ -287,15 +287,52 @@ def test_session_ip_no_country(app, users):
 
 
 def test_session_permanent(ui_app_no_db):
-    """Test that the session cookie isn't re-issued on every request."""
-    with ui_app_no_db.test_client() as client:
-        res = client.get("/")
-        assert "Set-Cookie" in res.headers
+    """Test that sessions holding data are permanent and not re-issued."""
 
-        # `session.permanent` is already True
+    @ui_app_no_db.route("/write")
+    def write():
+        session["foo"] = "bar"
+        return ""
+
+    with ui_app_no_db.test_client() as client:
+        res = client.get("/write")
+        [cookie] = res.headers.getlist("Set-Cookie")
+        assert "Expires=" in cookie
+
+        # Flask-Login's session protection marks the session as not fresh on the
+        # next request; after that, `session.permanent` is already True
+        client.get("/")
         for _ in range(3):
             res = client.get("/")
             assert "Set-Cookie" not in res.headers
+
+
+def test_session_permanent_on_login(ui_app):
+    """Test that the session is permanent and its cookie is set once on login."""
+    with ui_app.app_context():
+        user = testutils.create_test_user(
+            email="info@inveniosoftware.org", password="tester"
+        )
+        with ui_app.test_client() as client:
+            res = client.post(
+                url_for_security("login"),
+                data={"email": user.email, "password": user.password_plaintext},
+            )
+            assert res.status_code == 302
+            [cookie] = [
+                c for c in res.headers.getlist("Set-Cookie") if c.startswith("session=")
+            ]
+            assert "Expires=" in cookie
+
+
+def test_no_session_for_anonymous_requests(ui_app_no_db):
+    """Test that requests that store nothing in the session don't create one."""
+    with ui_app_no_db.test_client() as client:
+        for _ in range(3):
+            res = client.get("/")
+            assert "Set-Cookie" not in res.headers
+
+    assert list(ui_app_no_db.kvsession_store.keys()) == []
 
 
 CERN_IP = "188.184.9.234"  # iptocc says "CH"
