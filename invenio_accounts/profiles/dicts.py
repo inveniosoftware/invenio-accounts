@@ -88,4 +88,19 @@ class UserPreferenceDict(ValidatedDict):
     def __init__(self, **kwargs):
         """Constructor."""
         schema = load_or_import_from_config("ACCOUNTS_USER_PREFERENCES_SCHEMA")
-        super().__init__(schema, **kwargs)
+        super().__init__(schema, **self._coerced(kwargs))
+
+    @staticmethod
+    def _coerced(data):
+        """Force the transfer toggle off while the profile is hidden.
+
+        Persisted writes go through ``User.preferences = {...}``, which
+        builds a new instance, so coercing here is enough. Hidden wins over
+        the toggle: hiding the profile in the same save auto-disables it,
+        and enabling it while hidden coerces back off. Readers additionally
+        require a public profile, so legacy stored combinations are safe.
+        """
+        d = dict(data)
+        if d.get("visibility", "restricted") == "restricted":
+            d["accept_ownership_transfers"] = False
+        return d

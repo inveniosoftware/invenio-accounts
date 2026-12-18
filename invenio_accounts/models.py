@@ -226,6 +226,12 @@ class User(db.Model, db.Timestamp, UserMixin):
             current_app.config.get("ACCOUNTS_DEFAULT_EMAIL_VISIBILITY", "restricted"),
         )
         preferences.setdefault(
+            "accept_ownership_transfers",
+            current_app.config.get(
+                "ACCOUNTS_DEFAULT_ACCEPT_OWNERSHIP_TRANSFERS", False
+            ),
+        )
+        preferences.setdefault(
             "locale",
             current_app.config.get("BABEL_DEFAULT_LOCALE", "en"),
         )
