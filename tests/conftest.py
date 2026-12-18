@@ -255,6 +255,15 @@ def ui_app_no_db():
 
 
 @pytest.fixture()
+def ui_app(request):
+    """Flask application fixture with Invenio-Accounts UI."""
+    app = _app_factory()
+    InvenioAccountsUI(app)
+    _database_setup(app, request)
+    yield app
+
+
+@pytest.fixture()
 def app_with_flexible_registration(request):
     """Flask application fixture with Invenio Accounts."""
 

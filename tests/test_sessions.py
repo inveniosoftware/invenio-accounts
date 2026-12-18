@@ -286,16 +286,64 @@ def test_session_ip_no_country(app, users):
         assert session.ip == "139.191.247.1"
 
 
-def test_session_permanent(ui_app_no_db):
-    """Test that the session cookie isn't re-issued on every request."""
-    with ui_app_no_db.test_client() as client:
-        res = client.get("/")
-        assert "Set-Cookie" in res.headers
+def test_login_session_permanent(ui_app):
+    """Test that login sets a single, permanent session cookie."""
+    with ui_app.test_request_context():
+        testutils.create_test_user("test@example.org", password="123456")
+        login_url = url_for_security("login")
+    with ui_app.test_client() as client:
+        res = client.post(
+            login_url, data={"email": "test@example.org", "password": "123456"}
+        )
+        assert res.status_code == 302
+        [cookie] = [
+            c for c in res.headers.getlist("Set-Cookie") if c.startswith("session=")
+        ]
+        assert "Expires=" in cookie
 
-        # `session.permanent` is already True
+
+def test_session_permanent(ui_app_no_db):
+    """Test that only sessions holding data get a (permanent) cookie, once."""
+
+    @ui_app_no_db.route("/write")
+    def write():
+        session["foo"] = "bar"
+        return "ok"
+
+    with ui_app_no_db.test_client() as client:
+        # Cookie-less anonymous requests must not create a session
         for _ in range(3):
             res = client.get("/")
             assert "Set-Cookie" not in res.headers
+        assert list(ui_app_no_db.kvsession_store.keys()) == []
+
+        res = client.get("/write")
+        [cookie] = res.headers.getlist("Set-Cookie")
+        assert "Expires=" in cookie
+
+        # Flask-Login's session protection marks the (non-login) session as
+        # not fresh once; afterwards it's already permanent and unchanged.
+        client.get("/")
+        for _ in range(3):
+            res = client.get("/")
+            assert "Set-Cookie" not in res.headers
+
+
+def test_session_explicitly_not_permanent(ui_app_no_db):
+    """Test that a view can opt out of a permanent session."""
+
+    @ui_app_no_db.route("/transient")
+    def transient():
+        session["foo"] = "bar"
+        session.permanent = False
+        return "ok"
+
+    with ui_app_no_db.test_client() as client:
+        cookies = client.get("/transient").headers.getlist("Set-Cookie")
+        for _ in range(3):
+            cookies += client.get("/").headers.getlist("Set-Cookie")
+        assert cookies
+        assert all("Expires=" not in c for c in cookies)
 
 
 CERN_IP = "188.184.9.234"  # iptocc says "CH"
