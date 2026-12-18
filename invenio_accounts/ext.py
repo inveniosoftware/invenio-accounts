@@ -9,7 +9,14 @@ from contextlib import suppress
 from importlib.util import find_spec
 from warnings import warn
 
-from flask import Blueprint, abort, current_app, request_finished, session
+from flask import (
+    Blueprint,
+    abort,
+    after_this_request,
+    current_app,
+    request_finished,
+    session,
+)
 from flask_kvsession import KVSessionExtension
 from flask_login import LoginManager, user_logged_in, user_logged_out
 from flask_menu import current_menu
@@ -355,11 +362,17 @@ class InvenioAccountsUI(InvenioAccounts):
         def make_session_permanent():
             # `KVSession.modified` simply tracks if there were any write accesses
             # to it, regardless of whether the value was actually changed or not.
-            # Since the `session.modified` marker is also used by Flask to determine
-            # if it should set a session cookie, and we don't want to have that
-            # set on every response, we avoid the write access here unless necessary.
-            if not session.permanent:
-                session.permanent = True
+            # Flask-KVSession stores every modified session and sets a cookie for
+            # it, so setting `session.permanent` on a new, empty session would
+            # create a session for every anonymous request. Instead, make the
+            # session permanent at the end of the request, and only if it holds
+            # data. Registered here, this callback runs before the ones registered
+            # later in the request, e.g. the one saving the session on login.
+            @after_this_request
+            def _make_session_permanent(response):
+                if session and not session.permanent:
+                    session.permanent = True
+                return response
 
 
 def finalize_app(app):
